@@ -186,4 +186,6 @@ export const DOMAIN_LABELS: Record<Domain, { en: string; hi: string; as: string 
   attention: { en: 'Attention', hi: 'ध्यान', as: 'মনোযোগ' },
   routine: { en: 'Daily routine', hi: 'दिनचर्या', as: 'দৈনন্দিন কাম' },
   pattern: { en: 'Pattern', hi: 'पैटर्न', as: 'আৰ্হি' },
+  language: { en: 'Language', hi: 'भाषा', as: 'ভাষা' },
+  orientation: { en: 'Orientation', hi: 'दिशा-ज्ञान', as: 'অভিমুখ' },
 };

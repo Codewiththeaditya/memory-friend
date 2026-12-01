@@ -50,6 +50,25 @@ export function buildMemoryDeck(level: number, rand = Math.random): MemoryCard[]
   return shuffle(cards, rand).map((c, i) => ({ ...c, uid: i }));
 }
 
+/**
+ * Heritage deck — Memory Match played with a content pack instead of
+ * the everyday items. The deck is built from the pack's items, named
+ * in the player's language. Adding a new pack needs no change here:
+ * pass a different pack's items.
+ */
+export function buildDeckFromItems(
+  items: { id: string; emoji: string; label: string }[],
+  level: number,
+  rand = Math.random,
+): MemoryCard[] {
+  const chosen = shuffle([...items], rand).slice(0, pairsForLevel(level));
+  const cards = chosen.flatMap((it) => [
+    { itemId: it.id, emoji: it.emoji, label: it.label },
+    { itemId: it.id, emoji: it.emoji, label: it.label },
+  ]);
+  return shuffle(cards, rand).map((c, i) => ({ ...c, uid: i }));
+}
+
 // --- Daily Routine Recall -------------------------------------------------
 export interface RoutineStep {
   id: string;
@@ -138,6 +157,26 @@ const PATTERN_GROUPS: { members: { emoji: string; label: string }[]; odd: { emoj
     ],
     odd: { emoji: '✈️', label: 'Aeroplane' },
     hint: 'Three travel on the road — one flies.',
+  },
+  // Heritage groups (v1.1, Assam content pack): Assam crafts/clothing
+  // vs a fruit, and Assam foods vs an animal.
+  {
+    members: [
+      { emoji: '🧵', label: 'Muga Silk' },
+      { emoji: '🟥', label: 'Gamusa' },
+      { emoji: '👒', label: 'Japi Hat' },
+    ],
+    odd: { emoji: '🥭', label: 'Mango' },
+    hint: 'Three are Assam crafts and clothing — one is a fruit.',
+  },
+  {
+    members: [
+      { emoji: '🍵', label: 'Assam Tea' },
+      { emoji: '🥭', label: 'Mango' },
+      { emoji: '🍚', label: 'Rice' },
+    ],
+    odd: { emoji: '🦏', label: 'Kaziranga Rhino' },
+    hint: 'Three are foods and drink — one is an animal.',
   },
 ];
 

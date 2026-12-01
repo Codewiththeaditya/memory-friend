@@ -45,10 +45,13 @@ export function defaultState(): AppState {
       attention: emptySkill(),
       routine: emptySkill(),
       pattern: emptySkill(),
+      language: emptySkill(),
+      orientation: emptySkill(),
     },
     sessions: [],
     reminders: defaultReminders(),
     family: defaultFamily(),
+    settings: { textSize: 'medium', highContrast: false },
   };
 }
 
@@ -65,6 +68,9 @@ export function loadState(): AppState {
       sessions: parsed.sessions ?? [],
       reminders: parsed.reminders ?? base.reminders,
       family: parsed.family ?? base.family,
+      // Older saved states (v1.0) have no settings / new domains:
+      // fill them from defaults so the app never crashes on old data.
+      settings: { ...base.settings, ...(parsed.settings ?? {}) },
     };
   } catch {
     return defaultState();
@@ -98,4 +104,23 @@ export function dueReminders(state: AppState, now = new Date()): Reminder[] {
 
 export function domainSkill(state: AppState, domain: Domain): DomainSkill {
   return state.skills[domain];
+}
+
+/**
+ * Data-sufficiency rule (idea borrowed from Cogni-Care's rule-based
+ * analysis engine, cited in the novelty plan): a trend is only claimed
+ * once the patient has played on at least 3 different days. One good
+ * or bad day must never become a "trend".
+ * MIN_ACTIVE_DAYS_FOR_TREND = 3.
+ */
+export const MIN_ACTIVE_DAYS_FOR_TREND = 3;
+
+export function activeDays(state: AppState): number {
+  const days = new Set(state.sessions.map((s) => s.createdAt.slice(0, 10)));
+  return days.size;
+}
+
+/** True once the patient has enough days of play to show a trend. */
+export function hasEnoughDaysForTrend(state: AppState): boolean {
+  return activeDays(state) >= MIN_ACTIVE_DAYS_FOR_TREND;
 }

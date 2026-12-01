@@ -34,6 +34,32 @@ p { margin: 0.4rem 0; }
 
 .app { max-width: 900px; margin: 0 auto; padding: 16px 16px 64px; min-height: 100vh; }
 
+/* v1.1 — text size + high contrast, applied on the app root so every
+ * screen changes. Settings are persisted in localStorage (see App.tsx). */
+.app.text-small { font-size: 19px; }
+.app.text-medium { font-size: 22px; }
+.app.text-large { font-size: 26px; }
+.app.high-contrast {
+  --bg: #ffffff;
+  --card: #ffffff;
+  --text: #000000;
+  --muted: #1a1a1a;
+  --primary: #000000;
+  --primary-text: #ffffff;
+  --accent: #7a3c00;
+  --danger: #8f0000;
+  --border: #000000;
+}
+.app.high-contrast .greeting-card,
+.app.high-contrast .memory-card,
+.app.high-contrast .routine-chosen li,
+.app.high-contrast .family-face { background: #ffffff; }
+.app.high-contrast .due-card,
+.app.high-contrast .watch-note { background: #fff8e1; }
+.app.high-contrast .btn:hover,
+.app.high-contrast .game-card:hover,
+.app.high-contrast .pattern-card:hover { background: #e0e0e0; }
+
 /* Buttons — always big, always labelled */
 .btn {
   min-height: 64px;
@@ -181,6 +207,12 @@ label { display: block; font-weight: 700; margin: 16px 0; }
 .trend-bar span { flex: 1; background: var(--primary); border-radius: 6px 6px 0 0; min-height: 12px; }
 .session-list { list-style: none; padding: 0; }
 .session-list li { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 1.1rem; }
+
+/* Story Recall (v1.1) */
+.story-sentence { font-size: 1.35rem; font-weight: 600; }
+.story-read .row, .story-questions .row { margin-top: 24px; }
+.tile-mode { margin-bottom: 8px; }
+.not-enough-days { background: #fff3e0; border: 2px solid var(--accent); border-radius: var(--radius); padding: 16px; }
 
 /* Reminders */
 .reminder-list { list-style: none; padding: 0; }

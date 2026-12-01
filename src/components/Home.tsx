@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import type { AppState, Lang } from '../lib/types';
+import type { AppState, Domain, Lang } from '../lib/types';
 import { LANGS, t, GAME_TITLES, GAME_DESCRIPTIONS } from '../lib/i18n';
 import { DOMAIN_LABELS, levelForTheta, levelLabel, trendFlag } from '../lib/adaptive';
 import { dueReminders, todayKey } from '../lib/storage';
 import { speak, voiceSupported } from '../lib/voice';
 import type { Screen } from '../App';
 
-const GAMES: { id: Screen; gameKey: string; domain: 'memory' | 'attention' | 'routine' | 'pattern'; emoji: string }[] = [
+const GAMES: { id: Screen; gameKey: string; domain: Domain; emoji: string }[] = [
   { id: 'memory', gameKey: 'memory', domain: 'memory', emoji: '🃏' },
   { id: 'sequence', gameKey: 'sequence', domain: 'attention', emoji: '🎵' },
   { id: 'routine', gameKey: 'routine', domain: 'routine', emoji: '🌅' },
   { id: 'pattern', gameKey: 'pattern', domain: 'pattern', emoji: '🔍' },
   { id: 'family', gameKey: 'family', domain: 'memory', emoji: '👨‍👩‍👧' },
+  { id: 'story', gameKey: 'story', domain: 'language', emoji: '📖' },
+  { id: 'orientation', gameKey: 'orientation', domain: 'orientation', emoji: '🧭' },
 ];
 
 export function Home(props: {
@@ -19,8 +21,9 @@ export function Home(props: {
   onNavigate: (s: Screen) => void;
   onLang: (l: Lang) => void;
   onName: (name: string) => void;
+  onSettings: (s: AppState['settings']) => void;
 }) {
-  const { state, onNavigate, onLang, onName } = props;
+  const { state, onNavigate, onLang, onName, onSettings } = props;
   const lang = state.lang;
   const [nameInput, setNameInput] = useState(state.patientName);
   const now = new Date();
@@ -139,6 +142,32 @@ export function Home(props: {
       <button className="btn btn-primary btn-wide" onClick={() => onNavigate('progress')}>
         📈 {t(lang, 'myProgress')}
       </button>
+
+      <section className="card settings-card" aria-label={t(lang, 'settings')}>
+        <h2>⚙️ {t(lang, 'settings')}</h2>
+        <p className="game-hint">{t(lang, 'textSize')}</p>
+        <div className="row" role="group" aria-label={t(lang, 'textSize')}>
+          {(['small', 'medium', 'large'] as const).map((size) => (
+            <button
+              key={size}
+              className={`btn ${state.settings.textSize === size ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => onSettings({ ...state.settings, textSize: size })}
+              aria-pressed={state.settings.textSize === size}
+            >
+              {t(lang, size === 'small' ? 'textSmall' : size === 'medium' ? 'textMedium' : 'textLarge')}
+            </button>
+          ))}
+        </div>
+        <div className="row">
+          <button
+            className={`btn ${state.settings.highContrast ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => onSettings({ ...state.settings, highContrast: !state.settings.highContrast })}
+            aria-pressed={state.settings.highContrast}
+          >
+            {state.settings.highContrast ? '✓ ' : ''}◐ {t(lang, 'highContrast')}
+          </button>
+        </div>
+      </section>
 
       <p className="disclaimer">{t(lang, 'disclaimer')}</p>
       {trendFlag(state.skills.memory.history) === 'watch' && (

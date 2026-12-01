@@ -66,6 +66,100 @@ Per cognitive domain, a latent skill `theta` (starts 1000, clamped 600–1600).
   3; if all of the latest 3 are >50 points below baseline → "watch"
   (sustained fall, not one bad day). Engagement flag only, never a diagnosis.
 
+## v1.1 — Heritage Assam pack, Story Recall, Orientation, settings, data sufficiency (2026-12-01)
+
+Build step 1 of the novelty plan (`~/workspace/major-project-evaluation/sih26003-novelty-plan.md`).
+All code, stories and translations are original to this project — the
+ideas only (heritage content packs, a story game, an orientation game,
+the 3-active-day trend rule) were borrowed from prior-art projects
+documented in the plan, and are cited where used.
+
+### What changed
+
+- **`src/lib/contentPacks.ts` (new)** — typed `ContentPack` (id, state,
+  language, items) and the Assam pack: 12 items — Kaziranga Rhino,
+  Muga Silk, Gamusa, Hornbill, Assam Tea, Bihu Pepa, Japi Hat, Orchid,
+  Mango, Rice, Fish, Tea Garden — each with EN/HI/AS names, an emoji
+  and a category. `validatePack()` checks unique ids/emoji and names in
+  all three languages. A Manipur/Meghalaya/Mizoram pack is added by
+  adding one object; the games read the pack data, so no code change
+  is needed.
+- **`src/components/StoryRecall.tsx` (new)** — MoCA: Language / Delayed
+  recall. 3 original stories (`src/lib/stories.ts`, EN/HI/AS: a morning
+  in the tea garden, Bihu preparations, a family visit from Guwahati),
+  each 3–4 short sentences, readable on screen and read aloud via the
+  existing Web Speech wrapper, then 3 multiple-choice recall questions
+  with large buttons, no timer, up to 3 tries per question. Records a
+  session on the new `language` domain.
+- **`src/components/OrientationRecall.tsx` (new)** — MoCA: Orientation.
+  Questions are computed from the real current date/time
+  (`src/lib/orientation.ts`): day of week, time of day, month, season
+  (Dec–Feb winter, Mar–Jun summer, Jul–Sep rainy, Oct–Nov autumn) and,
+  in January/April/October/November, the festival of that month
+  (Magh Bihu, Bohag Bihu, Durga Puja, Diwali). Large buttons, gentle
+  "try again" up to 3 attempts, no timer. Records a session on the new
+  `orientation` domain.
+- **Memory Match heritage mode** — an Everyday / Heritage tiles toggle
+  (with `aria-pressed`) builds the deck from the Assam pack via a new
+  generic `buildDeckFromItems()` in `gameLogic.ts` (the old
+  `buildMemoryDeck` now uses it). **Pattern Recognition** gains 2
+  heritage groups (Muga Silk / Gamusa / Japi Hat; Assam Tea / Mango /
+  Rice vs Kaziranga Rhino).
+- **Settings** — Home now has text size (Small / Medium / Large) and a
+  high-contrast toggle, persisted in `AppState.settings` (localStorage,
+  merged on load so v1.0 saved states do not crash) and applied as
+  classes on the app root, so every screen changes size/contrast.
+- **Data sufficiency** — ProgressView now shows 6 domains and, per the
+  rule borrowed from Cogni-Care (cited in the code), shows **no trend
+  bars or trend text until 3 active days** of sessions exist; below
+  that it says "Not enough days yet — play on 3 different days to see
+  your trend" (EN/HI/AS). The adaptive engine formula is untouched;
+  only the domain list was extended (`language`, `orientation` skills,
+  both starting at theta 1000).
+- Home now shows **7 game cards**; the router, MoCA map, i18n
+  (all new strings in EN/HI/AS) and voice commands cover the 2 new games.
+
+### What was verified (v1.1)
+
+- `npm run build` (`tsc -b && vite build`) — **passes clean**. JS
+  283.99 kB (87.81 kB gzip), CSS 7.38 kB.
+- `npm test` — **35/35 pass** (4 files): the 17 v1.0 tests unchanged
+  and still passing, plus **18 new v1.1 tests**:
+  - `src/lib/v11.test.ts` (14 tests): pack validation (12 items,
+    unique ids/emoji, all names present), heritage deck uses only pack
+    items with 2 of each and grows with level, stories (3 per language,
+    same ids, 3–4 sentences, 3 questions with valid distinct options),
+    orientation on real dates (2026-12-01 Tuesday/December/winter/morning;
+    2026-04-14 adds Bohag Bihu, 2026-01-14 adds Magh Bihu; every
+    question has 4 distinct options), default settings, data-sufficiency
+    (1 day hidden, 3 days shown, 0 days none), pattern heritage groups,
+    season mapping for all 12 months, time-of-day boundaries.
+  - `src/components/App.v11.test.tsx` (3 tests, jsdom): home shows 7
+    game cards; Large text + high contrast persist to localStorage and
+    change the app-root classes; Heritage tiles mode shows a pack emoji
+    on the flipped card; **both new games played to "Well done"** in
+    the real App — Story Recall answered from the story data, Orientation
+    answered from the real date — recording 2 sessions on domains
+    `language` / `orientation` with thetas moved from 1000; Progress
+    then shows "Not enough days yet" and no `.trend-bar` at 1 active day.
+- `npm run preview` served the production build: index, `sw.js` and
+  `manifest.webmanifest` all **HTTP 200**.
+
+### Limitations (v1.1)
+
+- The festival map covers only 4 months (Jan/Apr, Oct/Nov); other
+  months have 4 questions instead of 5.
+- Story Recall always starts with the tea-garden story on a fresh
+  state and cycles on replay; the story does not yet adapt to the
+  player's level.
+- Heritage items are emoji + text, not photos; the pack has no audio.
+- Voice commands for the new games are English-only, as in v1.0.
+- Settings do not yet scale button padding; large text mainly grows
+  font size (buttons stay ≥56px).
+- Still no real-browser playthrough in this environment (jsdom only),
+  no caregiver dashboard, no backend, no Bhashini, no field testing —
+  as in v1.0.
+
 ## How to run
 
 ```bash
@@ -150,8 +244,10 @@ npm test         # vitest
 
 - `README.md` — user-facing overview + run instructions
 - `src/lib/adaptive.ts` — adaptive engine (the ML story, fully commented)
+- `src/lib/contentPacks.ts`, `src/lib/stories.ts`, `src/lib/orientation.ts` (v1.1)
 - `src/lib/gameLogic.ts`, `src/lib/i18n.ts`, `src/lib/storage.ts`,
   `src/lib/types.ts`, `src/lib/voice.ts`
 - `src/components/` — Home, ProgressView, RemindersView, GameShell,
-  MemoryMatch, SequenceRecall, RoutineRecall, PatternRecognition, FamilyRecall
+  MemoryMatch, SequenceRecall, RoutineRecall, PatternRecognition, FamilyRecall,
+  StoryRecall, OrientationRecall (v1.1)
 - `scripts/e2e-cdp.mjs` — real-browser CDP playthrough for Aditya's machine

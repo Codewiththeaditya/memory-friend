@@ -24,6 +24,9 @@ import { RoutineRecall } from './components/RoutineRecall';
 import { PatternRecognition } from './components/PatternRecognition';
 import { FamilyRecall } from './components/FamilyRecall';
 
+import { StoryRecall } from './components/StoryRecall';
+import { OrientationRecall } from './components/OrientationRecall';
+
 export type Screen =
   | 'home'
   | 'progress'
@@ -32,7 +35,9 @@ export type Screen =
   | 'sequence'
   | 'routine'
   | 'pattern'
-  | 'family';
+  | 'family'
+  | 'story'
+  | 'orientation';
 
 const GAME_DOMAIN: Record<string, Domain> = {
   memory: 'memory',
@@ -40,6 +45,8 @@ const GAME_DOMAIN: Record<string, Domain> = {
   sequence: 'attention',
   routine: 'routine',
   pattern: 'pattern',
+  story: 'language',
+  orientation: 'orientation',
 };
 
 export default function App() {
@@ -141,9 +148,12 @@ export default function App() {
 
   const lang = state.lang;
   const gameLevel = (game: string) => levelForTheta(state.skills[GAME_DOMAIN[game]].theta);
+  // v1.1 — text size + high contrast are applied on the app root so
+  // every screen changes, and persisted via saveState(state) above.
+  const rootClass = `app text-${state.settings.textSize}${state.settings.highContrast ? ' high-contrast' : ''}`;
 
   return (
-    <div className="app">
+    <div className={rootClass}>
       <div className="voice-bar">
         {recognitionSupported() ? (
           <button className="btn btn-secondary" onClick={startListening} disabled={listening}>
@@ -164,6 +174,7 @@ export default function App() {
           onNavigate={setScreen}
           onLang={(l: Lang) => setState((s) => ({ ...s, lang: l }))}
           onName={(name) => setState((s) => ({ ...s, patientName: name }))}
+          onSettings={(settings) => setState((s) => ({ ...s, settings }))}
         />
       )}
       {screen === 'progress' && <ProgressView state={state} lang={lang} onExit={goHome} />}
@@ -196,6 +207,12 @@ export default function App() {
           onComplete={(s) => recordSession('family', s)}
           onExit={goHome}
         />
+      )}
+      {screen === 'story' && (
+        <StoryRecall lang={lang} level={gameLevel('story')} onComplete={(s) => recordSession('story', s)} onExit={goHome} />
+      )}
+      {screen === 'orientation' && (
+        <OrientationRecall lang={lang} level={gameLevel('orientation')} onComplete={(s) => recordSession('orientation', s)} onExit={goHome} />
       )}
     </div>
   );

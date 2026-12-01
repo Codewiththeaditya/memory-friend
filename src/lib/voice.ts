@@ -55,7 +55,7 @@ export function tone(freq: number, ms = 350): void {
   }
 }
 
-export type VoiceCommand = 'home' | 'reminders' | 'progress' | 'memory' | 'sequence' | 'routine' | 'pattern' | 'family';
+export type VoiceCommand = 'home' | 'reminders' | 'progress' | 'memory' | 'sequence' | 'routine' | 'pattern' | 'family' | 'story' | 'orientation';
 
 /** Listen once and map a spoken phrase to a navigation command.
  *  Returns null (via onResult) when nothing was understood. */
@@ -92,6 +92,8 @@ export function listenOnce(
     else if (/sequence|colour|color|pattern/.test(heard)) cmd = 'sequence';
     else if (/routine|day/.test(heard)) cmd = 'routine';
     else if (/family|photo/.test(heard)) cmd = 'family';
+    else if (/story/.test(heard)) cmd = 'story';
+    else if (/orientation|today|date|time/.test(heard)) cmd = 'orientation';
     onResult(cmd, heard);
   };
   rec.onerror = () => onError();

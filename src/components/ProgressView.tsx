@@ -1,5 +1,6 @@
 import type { AppState, Domain, Lang } from '../lib/types';
 import { DOMAIN_LABELS, levelForTheta, levelLabel, trendFlag } from '../lib/adaptive';
+import { activeDays, hasEnoughDaysForTrend, MIN_ACTIVE_DAYS_FOR_TREND } from '../lib/storage';
 import { t } from '../lib/i18n';
 import { MOCA_MAP } from './GameShell';
 
@@ -7,12 +8,18 @@ import { MOCA_MAP } from './GameShell';
  * Progress view — encouraging words and stars only. No numbers that
  * look like a medical score, and no clinical language anywhere.
  * The trend flag ("watch") is shown in plain words for a caregiver.
+ *
+ * Data-sufficiency rule (v1.1, idea borrowed from Cogni-Care's
+ * rule-based analysis engine — see novelty plan): no trend is shown
+ * until the patient has played on at least 3 different days. Below
+ * that, the view says so in plain words instead of guessing.
  */
-const DOMAINS: Domain[] = ['memory', 'attention', 'routine', 'pattern'];
+const DOMAINS: Domain[] = ['memory', 'attention', 'routine', 'pattern', 'language', 'orientation'];
 
 export function ProgressView(props: { state: AppState; lang: Lang; onExit: () => void }) {
   const { state, lang, onExit } = props;
   const totalSessions = state.sessions.length;
+  const enoughDays = hasEnoughDaysForTrend(state);
 
   function stars(theta: number): number {
     return Math.max(1, Math.min(5, Math.round((theta - 600) / 200)));
@@ -29,6 +36,11 @@ export function ProgressView(props: { state: AppState; lang: Lang; onExit: () =>
       <p className="game-hint">
         {totalSessions} {t(lang, 'sessionsPlayed')} — {t(lang, 'keepGoing')}
       </p>
+      {!enoughDays && totalSessions > 0 && (
+        <p className="game-hint not-enough-days" role="status">
+          {t(lang, 'notEnoughDays')} ({activeDays(state)} / {MIN_ACTIVE_DAYS_FOR_TREND})
+        </p>
+      )}
       {totalSessions === 0 && <p className="game-hint">{t(lang, 'noSessionsYet')}</p>}
       <div className="progress-cards">
         {DOMAINS.map((d) => {
@@ -50,10 +62,10 @@ export function ProgressView(props: { state: AppState; lang: Lang; onExit: () =>
               </p>
               <p className="muted">
                 {skill.history.length} {t(lang, 'sessionsPlayed')}
-                {flag === 'watch' ? ' • Lower than usual lately — keep playing gently.' : ''}
-                {flag === 'steady' ? ' • Steady — nice work.' : ''}
+                {enoughDays && flag === 'watch' ? ' • Lower than usual lately — keep playing gently.' : ''}
+                {enoughDays && flag === 'steady' ? ' • Steady — nice work.' : ''}
               </p>
-              {recent.length > 0 && (
+              {enoughDays && recent.length > 0 && (
                 <div className="trend-bar" aria-hidden="true">
                   {recent.map((h, i) => (
                     <span

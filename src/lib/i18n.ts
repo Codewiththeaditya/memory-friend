@@ -82,6 +82,18 @@ const en: Dict = {
   findOdd: 'Find the one that is different',
   pairsFound: 'pairs found',
   attempts: 'tries',
+  settings: 'Settings',
+  textSize: 'Text size',
+  textSmall: 'Small',
+  textMedium: 'Medium',
+  textLarge: 'Large',
+  highContrast: 'High contrast',
+  heritageTiles: 'Heritage tiles',
+  everydayTiles: 'Everyday tiles',
+  listenToStory: 'Hear the story',
+  startQuestions: 'Start the questions',
+  question: 'Question',
+  notEnoughDays: 'Not enough days yet — play on 3 different days to see your trend.',
 };
 
 const hi: Dict = {
@@ -150,6 +162,18 @@ const hi: Dict = {
   findOdd: 'जो अलग है उसे खोजें',
   pairsFound: 'जोड़े मिले',
   attempts: 'प्रयास',
+  settings: 'सेटिंग',
+  textSize: 'अक्षर का आकार',
+  textSmall: 'छोटा',
+  textMedium: 'मध्यम',
+  textLarge: 'बड़ा',
+  highContrast: 'ज़्यादा कंट्रास्ट',
+  heritageTiles: 'विरासत वाले कार्ड',
+  everydayTiles: 'रोज़मर्रा वाले कार्ड',
+  listenToStory: 'कहानी सुनें',
+  startQuestions: 'सवाल शुरू करें',
+  question: 'सवाल',
+  notEnoughDays: 'अभी पर्याप्त दिन नहीं — रुझान देखने के लिए 3 अलग-अलग दिन खेलें।',
 };
 
 const as: Dict = {
@@ -218,6 +242,18 @@ const as: Dict = {
   findOdd: 'বেলেগটো বিচাৰি উলিয়াওক',
   pairsFound: 'যোৰ পোৱা গ’ল',
   attempts: 'চেষ্টা',
+  settings: 'ছেটিংছ',
+  textSize: 'আখৰৰ আকাৰ',
+  textSmall: 'সৰু',
+  textMedium: 'মজলীয়া',
+  textLarge: 'ডাঙৰ',
+  highContrast: 'বেছি বৈপৰীত্য',
+  heritageTiles: 'ঐতিহ্যৰ কাৰ্ড',
+  everydayTiles: 'দৈনন্দিন কাৰ্ড',
+  listenToStory: 'কাহিনী শুনক',
+  startQuestions: 'প্ৰশ্ন আৰম্ভ কৰক',
+  question: 'প্ৰশ্ন',
+  notEnoughDays: 'এতিয়াও যথেষ্ট দিন হোৱা নাই — প্ৰৱণতা চাবলৈ ৩টা বেলেগ দিনত খেলক।',
 };
 
 export const STRINGS: Record<Lang, Dict> = { en, hi, as };
@@ -233,6 +269,8 @@ export const GAME_TITLES: Record<string, Record<Lang, string>> = {
   routine: { en: 'Daily Routine Recall', hi: 'दिनचर्या याद करें', as: 'দৈনন্দিন কাম মনত ৰাখক' },
   pattern: { en: 'Pattern Recognition', hi: 'पैटर्न पहचानें', as: 'আৰ্হি চিনাক্ত কৰক' },
   family: { en: 'Family Photo Recall', hi: 'परिवार को पहचानें', as: 'পৰিয়ালক চিনাক্ত কৰক' },
+  story: { en: 'Story Recall', hi: 'कहानी याद करें', as: 'কাহিনী মনত ৰাখক' },
+  orientation: { en: 'Orientation', hi: 'दिशा-ज्ञान', as: 'অভিমুখ' },
 };
 
 export const GAME_DESCRIPTIONS: Record<string, Record<Lang, string>> = {
@@ -260,5 +298,15 @@ export const GAME_DESCRIPTIONS: Record<string, Record<Lang, string>> = {
     en: 'Match the photo to the name',
     hi: 'फोटो को नाम से मिलाएँ',
     as: 'ফটোখন নামৰ সৈতে মিলাওক',
+  },
+  story: {
+    en: 'Listen to a story, then remember it',
+    hi: 'कहानी सुनें, फिर उसे याद करें',
+    as: 'কাহিনী শুনক, তাৰ পিছত মনত ৰাখক',
+  },
+  orientation: {
+    en: 'What day is it? What time is it?',
+    hi: 'आज कौन-सा दिन है? अभी क्या समय है?',
+    as: 'আজি কি বাৰ? এতিয়া কিমান বাজিছে?',
   },
 };

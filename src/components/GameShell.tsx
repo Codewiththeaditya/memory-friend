@@ -20,6 +20,8 @@ export const MOCA_MAP: Record<Domain, string> = {
   attention: 'MoCA: Attention',
   routine: 'MoCA: Orientation',
   pattern: 'MoCA: Abstraction',
+  language: 'MoCA: Language',
+  orientation: 'MoCA: Orientation',
 };
 
 export function GameShell(props: {

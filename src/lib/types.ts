@@ -12,7 +12,9 @@ export type Domain =
   | 'memory' // Memory Match + Family Photo Recall
   | 'attention' // Sequence Recall
   | 'routine' // Daily Routine Recall
-  | 'pattern'; // Pattern & Object Recognition
+  | 'pattern' // Pattern & Object Recognition
+  | 'language' // Story Recall (v1.1)
+  | 'orientation'; // Orientation game (v1.1) — real date/time questions
 
 export interface SessionRecord {
   id: string;
@@ -67,4 +69,6 @@ export interface AppState {
   sessions: SessionRecord[];
   reminders: Reminder[];
   family: FamilyPerson[];
+  /** v1.1 — elderly accessibility settings, persisted in localStorage. */
+  settings: { textSize: 'small' | 'medium' | 'large'; highContrast: boolean };
 }

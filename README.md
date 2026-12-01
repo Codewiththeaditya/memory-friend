@@ -18,15 +18,32 @@ Proposal draft:
 
 A tablet-first, offline-first Progressive Web App for the elderly patient:
 
-- **Home** — large date/time, greeting, today's reminders, 5 big game cards.
+- **Home** — large date/time, greeting, today's reminders, 7 big game cards.
   Language switcher: **English / Hindi / Assamese**.
-- **5 games**, each labelled with its MoCA domain in the UI and in code:
+- **7 games**, each labelled with its MoCA domain in the UI and in code:
   1. Memory Match — MoCA: Delayed recall
   2. Sequence Recall — MoCA: Attention (Simon-style, colour + sound)
   3. Daily Routine Recall — MoCA: Orientation (order the day's steps)
   4. Pattern Recognition — MoCA: Abstraction (odd one out)
   5. Family Photo Recall — MoCA: Delayed recall (match faces to names;
      built-in placeholder family + photo upload stored locally)
+  6. Story Recall (v1.1) — MoCA: Language (listen to a short story,
+     then answer 3 recall questions; stories in EN/HI/AS)
+  7. Orientation (v1.1) — MoCA: Orientation (questions computed from
+     the real date/time: day, time of day, month, season, festival)
+- **Heritage Assam content pack (v1.1)** — 12 items (Kaziranga Rhino,
+  Muga Silk, Gamusa, Hornbill, Assam Tea, Bihu Pepa, Japi Hat, Orchid
+  and more) as data in `src/lib/contentPacks.ts`, not hard-coded
+  strings. Memory Match has a Heritage-tiles mode using the pack, and
+  Pattern Recognition includes heritage rounds. A new state pack is
+  added by adding one object — no game code changes.
+- **Settings (v1.1)** — text size Small / Medium / Large and a
+  high-contrast toggle on Home, applied to the whole app and saved
+  in localStorage.
+- **Data sufficiency (v1.1)** — Progress shows no trend until the
+  patient has played on 3 different days; below that it says so in
+  plain words. (Idea borrowed from Cogni-Care's rule-based analysis;
+  see the novelty plan.)
 - **Adaptive engine** — per-domain Elo/IRT-style skill estimate
   (see `src/lib/adaptive.ts` for the formula). Difficulty moves from the
   accumulated skill, never from one round. Levels are shown in plain
@@ -50,7 +67,7 @@ npm install
 npm run dev      # development server
 npm run build    # typecheck + production build
 npm run preview  # serve the production build (http://localhost:4173)
-npm test         # 17 tests: adaptive engine + DOM playthrough of all games
+npm test         # 35 tests: adaptive engine + DOM playthrough of all games + v1.1 features
 ```
 
 ## Tech stack
@@ -67,6 +84,9 @@ src/
   index.css                Elderly-first styling (22px base, ≥56px targets)
   lib/
     adaptive.ts            Elo/IRT adaptive engine + trend flag
+    contentPacks.ts        Heritage content packs as data (Assam first)
+    stories.ts             Original Story Recall stories (EN/HI/AS)
+    orientation.ts         Real-date orientation questions
     gameLogic.ts           Pure game logic (deck, routine, pattern, sequence)
     i18n.ts                EN / HI / AS strings + game titles
     storage.ts             localStorage persistence + sync-ready model
@@ -76,6 +96,7 @@ src/
     Home.tsx  ProgressView.tsx  RemindersView.tsx  GameShell.tsx
     MemoryMatch.tsx  SequenceRecall.tsx  RoutineRecall.tsx
     PatternRecognition.tsx  FamilyRecall.tsx
+    StoryRecall.tsx  OrientationRecall.tsx
 public/
   manifest.webmanifest  sw.js  icon-*.svg
 scripts/
